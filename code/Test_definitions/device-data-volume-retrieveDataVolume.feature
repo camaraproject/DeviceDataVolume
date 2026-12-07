@@ -127,9 +127,11 @@ Feature: CAMARA Device Data Volume API, vwip - Operation retrieveDataVolume
 
   @device_data_volume_retrieveDataVolume_400.01_invalid_x-correlator
   Scenario: Invalid x-correlator header
-    Given the header "x-correlator" does not comply with the schema at "#/components/schemas/XCorrelator"
+    Given the header "x-correlator" does not comply with the OAS schema at "#/components/schemas/XCorrelator"
     When the request "retrieveDataVolume" is sent
     Then the response status code is 400
+    And the response header "Content-Type" is "application/json"
+    And the response header "x-correlator", if present, does not have the same invalid value as the request header "x-correlator"
     And the response property "$.status" is 400
     And the response property "$.code" is "INVALID_ARGUMENT"
     And the response property "$.message" contains a user friendly text
