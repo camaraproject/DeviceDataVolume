@@ -91,7 +91,32 @@ Feature: Device Data Volume Subscriptions API, vwip - Operation deleteDeviceData
 # Error code 403
 ##################
 
-# No test cases yet defined
+  @device_data_volume_subscriptions_deletion_403.01_missing_access_token_scope
+  Scenario: Missing access token scope
+    Given a subscription exists and has a subscriptionId equal to "id"
+    And the header "Authorization" is set to an access token that does not include scope "device-data-volume-subscriptions:delete"
+    And the path parameter "subscriptionId" is equal to "id"
+    When the request "deleteDeviceDataVolumeSubscription" is sent
+    Then the response status code is 403
+    And the response header "Content-Type" is "application/json"
+    And the response header "x-correlator" has same value as the request header "x-correlator"
+    And the response property "$.status" is 403
+    And the response property "$.code" is "PERMISSION_DENIED"
+    And the response property "$.message" contains a user friendly text
+
+  @device_data_volume_subscriptions_deletion_403.02_api_client_token_mismatch
+  Scenario: Subscription not created by the API client given in the access token
+    # To test this, a token has to be obtained for a different client
+    Given a subscription exists and has a subscriptionId equal to "id"
+    And the header "Authorization" is set to a valid access token emitted to an API client which did not create the subscription
+    And the path parameter "subscriptionId" is equal to "id"
+    When the request "deleteDeviceDataVolumeSubscription" is sent
+    Then the response status code is 403
+    And the response header "Content-Type" is "application/json"
+    And the response header "x-correlator" has same value as the request header "x-correlator"
+    And the response property "$.status" is 403
+    And the response property "$.code" is "PERMISSION_DENIED"
+    And the response property "$.message" contains a user friendly text
 
 ##################
 # Error code 404
